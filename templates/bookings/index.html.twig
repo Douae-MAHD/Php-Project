@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Réservations{% endblock %}
+
+{% block body %}
+    <h1>Mes Réservations</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Créneau</th>
+                <th>Date</th>
+                <th>Statut</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for booking in bookings %}
+            <tr>
+                <td>{{ booking.calendar.title }}</td>
+                <td>{{ booking.calendar.start|date('Y-m-d H:i') }}</td>
+                <td>{{ booking.status }}</td>
+                <td>
+                    <a href="{{ path('app_bookings_show', {id: booking.id}) }}">Détail</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Aucune réservation.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

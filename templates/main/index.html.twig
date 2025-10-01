@@ -1,0 +1,171 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Calendrier{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+
+        .container {
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.7);
+            margin-top: 40px;
+        }
+
+        .btn-blue {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-blue:hover {
+            background-color: #0056b3;
+            color: #fff;
+        }
+
+        .btn-gray {
+            background-color: #7f8c8d;
+            color: #fff;
+            border: none;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-gray:hover {
+            background-color: #707b7c;
+        }
+
+        #calendar {
+            background: #222;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .fc-toolbar-title {
+            font-size: 1.6rem;
+            color: #dcdcdc;
+            font-weight: 600;
+        }
+
+        /* FullCalendar dark mode overrides */
+        .fc {
+            color: #e0e0e0;
+        }
+
+        .fc-button-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+            color: #fff;
+        }
+
+        .fc-button-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+            color: #fff;
+        }
+
+        .fc-daygrid-day-number {
+            color: #bbb;
+        }
+
+        .fc-daygrid-event {
+            background-color: #007bff !important;
+            border: none !important;
+            color: white !important;
+            box-shadow: 0 2px 6px rgba(0, 123, 255, 0.8);
+            border-radius: 6px !important;
+        }
+
+        .fc-event:hover {
+            background-color: #0056b3 !important;
+            box-shadow: 0 4px 10px rgba(0, 86, 179, 0.9);
+        }
+
+        /* Scrollbar for calendar */
+        #calendar {
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div  >
+        <div class="d-flex justify-content-between mb-4">
+            <a href="{{ path('calendar_new') }}" class="btn btn-blue">
+                ➕ Ajouter un créneau
+            </a>
+            <a href="{{ path('dashboard') }}" class="btn btn-gray">
+                🏠 Retour au Dashboard
+            </a>
+        </div>
+
+        <div id="calendar"></div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var calendarEl = document.getElementById('calendar');
+
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'fr',
+                editable: true,
+                selectable: true,
+                events: '/api/events',
+                eventColor: '#007bff',
+
+                eventClick: function (info) {
+                    alert('Événement: ' + info.event.title + '\nDescription: ' + info.event.extendedProps.description);
+                },
+
+                eventDrop: function (info) {
+                    const event = info.event;
+
+                    fetch(`/api/${event.id}/edit`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            id: event.id,
+                            title: event.title,
+                            start: event.start.toISOString(),
+                            end: event.end ? event.end.toISOString() : event.start.toISOString(),
+                            description: event.extendedProps.description || '',
+                            backgroundColor: event.backgroundColor || '#007bff',
+                            borderColor: event.borderColor || '#007bff',
+                            textColor: event.textColor || '#ffffff',
+                            allDay: event.allDay,
+                            tutor_id: event.extendedProps.tutor || null,
+                            skill_id: event.extendedProps.skill || null,
+                            format: event.extendedProps.format || '',
+                            location: event.extendedProps.location || '',
+                            status: event.extendedProps.status || ''
+                        })
+                    }).then(response => {
+                        if (!response.ok) {
+                            alert('Erreur lors de la mise à jour de l’événement');
+                            info.revert();
+                        }
+                    });
+                }
+            });
+
+            calendar.render();
+        });
+    </script>
+{% endblock %}

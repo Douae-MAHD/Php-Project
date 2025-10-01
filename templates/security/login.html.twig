@@ -1,0 +1,124 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Login{% endblock %}
+
+{% block stylesheets %}
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #141e30, #243b55);
+      color: #fff;
+    }
+
+    nav {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 1rem;
+      text-align: center;
+      font-weight: bold;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 400px;
+      margin: 60px auto;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    input::placeholder {
+      color: #ddd;
+    }
+
+    input[type="submit"] {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #00c6ff;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #formFooter {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    a.underlineHover {
+      color: #00c6ff;
+      text-decoration: none;
+    }
+
+    a.underlineHover:hover {
+      text-decoration: underline;
+    }
+
+    .alert {
+      background-color: rgba(255, 0, 0, 0.1);
+      color: #ff6b6b;
+      border: 1px solid #ff6b6b;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+  </style>
+{% endblock %}
+
+{% block body %}
+<nav>
+  Welcome Back
+</nav>
+
+<div class="glass-card">
+  <h2 class="active">Sign In</h2>
+
+  {% if error %}
+    <div class="alert">
+      {{ error.messageKey|trans(error.messageData, 'security') }}
+    </div>
+  {% endif %}
+
+  {% if app.user %}
+    <div class="alert">
+      You are logged in as {{ app.user.userIdentifier }},
+      <a class="underlineHover" href="{{ path('app_logout') }}">Logout</a>
+    </div>
+  {% endif %}
+
+  <form method="post">
+    <input type="text" name="email" placeholder="Email" value="{{ last_username }}" required autofocus />
+    <input type="password" name="password" placeholder="Password" required />
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}" />
+    <input type="submit" value="Login" />
+  </form>
+
+  <div id="formFooter">
+    Don't have an account? <a class="underlineHover" href="{{ path('app_register') }}">Sign up</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}UserSkill index{% endblock %}
+
+{% block body %}
+    <h1>UserSkill index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Type</th>
+                <th>Level</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for user_skill in user_skills %}
+            <tr>
+                <td>{{ user_skill.type }}</td>
+                <td>{{ user_skill.level }}</td>
+                <td>{{ user_skill.user.displayName }}</td>  {# Accès à la propriété de User #}
+                <td>{{ user_skill.skill.name }}</td>       {# Accès à la propriété de Skill #}
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="4">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_user_skill_new') }}">Create new</a>
+{% endblock %}

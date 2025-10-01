@@ -1,0 +1,281 @@
+{% set now = "now"|date("U") %}
+
+<style>
+  :root {
+    --bg-dark: #121212;
+    --bg-container: #1f1f2e;
+    --bg-header: #27293d;
+    --text-light: #e0e0e0;
+    --text-muted: #888da8;
+    --primary: #4361ee;
+    --primary-dark: #3f37c9;
+    --success: #28a745;
+    --danger: #dc3545;
+    --secondary: #6c757d;
+    --badge-bg: #2a2a40;
+    --btn-hover: #3546c6;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  h2 {
+    border-left: 4px solid var(--primary);
+    padding-left: 12px;
+    margin-top: 3rem;
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    background-color: var(--bg-container);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  thead tr {
+    background-color: var(--bg-header);
+    color: var(--text-light);
+    font-weight: 600;
+  }
+
+  thead th {
+    padding: 12px 20px;
+    text-align: left;
+  }
+
+  tbody tr {
+    background-color: var(--badge-bg);
+    transition: background-color 0.25s ease;
+  }
+
+  tbody tr:hover {
+    background-color: var(--primary-dark);
+  }
+
+  tbody td {
+    padding: 14px 20px;
+    vertical-align: middle;
+  }
+
+  .badge {
+    padding: 0.4em 0.75em;
+    font-size: 0.9em;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    display: inline-block;
+    min-width: 80px;
+    text-align: center;
+  }
+
+  .badge-success {
+    background-color: var(--success);
+    color: #fff;
+  }
+
+  .badge-muted {
+    background-color: var(--secondary);
+    color: #ccc;
+  }
+
+  .btn {
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  .btn-primary {
+    background-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--btn-hover);
+  }
+
+  .btn-danger {
+    background-color: var(--danger);
+    color: #fff;
+  }
+
+  .btn-danger:hover {
+    background-color: #b02a37;
+  }
+
+  .btn-secondary {
+    background-color: var(--secondary);
+    color: #ddd;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background-color: #5a6268;
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .alert-info {
+    background-color: #223366;
+    color: #cfd9ff;
+    font-weight: 600;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    margin-top: 2rem;
+    box-shadow: 0 0 10px #4466ff88;
+  }
+</style>
+
+<div class="alert alert-info" role="alert">
+  <strong>💰 Solde de points actuel :</strong> {{ totalPoints }}
+</div>
+
+<h2>📅 Réserver un créneau</h2>
+
+<form method="get" style="margin-bottom: 2rem;">
+  <input type="text" name="title" placeholder="🔍 Filtrer par nom"
+         value="{{ app.request.get('title') }}"
+         aria-label="Filtrer par nom"
+         style="padding: 8px 12px; border-radius: 6px; border: none; margin-right: 1rem;">
+
+  <input type="date" name="date" value="{{ app.request.get('date') }}"
+         aria-label="Filtrer par date"
+         style="padding: 8px 12px; border-radius: 6px; border: none; margin-right: 1rem;">
+
+  <button type="submit" class="btn btn-primary">Filtrer</button>
+  <a href="{{ path(app.request.attributes.get('_route')) }}" class="btn btn-secondary">Réinitialiser</a>
+</form>
+
+<table aria-label="Liste des créneaux disponibles">
+  <thead>
+    <tr>
+      <th>Titre</th>
+      <th>Début</th>
+      <th>Fin</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for calendar in availableCalendars %}
+      {% set alreadyReserved = calendar.bookings|filter(b => b.learner.id == app.user.id)|length > 0 %}
+      <tr>
+        <td>{{ calendar.title }}</td>
+        <td>{{ calendar.start|date('d/m/Y H:i') }}</td>
+        <td>{{ calendar.end|date('d/m/Y H:i') }}</td>
+        <td>
+          {% if alreadyReserved %}
+            <span class="badge badge-success">✅ Déjà réservé</span>
+          {% else %}
+            <form action="{{ path('calendar_book', {'id': calendar.id}) }}" method="post">
+              <button type="submit" class="btn btn-primary">Réserver</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr>
+        <td colspan="4" class="text-center badge-muted" style="padding: 1.5rem;">Aucun créneau disponible</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>📖 Mes réservations</h2>
+
+<table aria-label="Liste de mes réservations">
+  <thead>
+    <tr>
+      <th>Titre</th>
+      <th>Début</th>
+      <th>Fin</th>
+      <th>Tuteur</th>
+      <th>Statut</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% if bookings is empty %}
+      <tr>
+        <td colspan="6" class="text-center badge-muted" style="padding: 2rem;">Aucune réservation pour le moment.</td>
+      </tr>
+    {% else %}
+      {% for booking in bookings %}
+        {% set calendar = booking.calendar %}
+        <tr>
+          <td>{{ calendar.title }}</td>
+          <td>{{ calendar.start|date('d/m/Y H:i') }}</td>
+          <td>{{ calendar.end|date('d/m/Y H:i') }}</td>
+          <td>{{ calendar.tutorId.displayName }}</td>
+          <td>
+            <span class="badge {{ booking.status == 'Confirmé' ? 'badge-success' : 'badge-muted' }}">
+              {{ booking.status }}
+            </span>
+          </td>
+          <td>
+            {% if calendar.end|date("U") > now %}
+              <form action="{{ path('calendar_cancel_booking', {'id': booking.id}) }}" method="post">
+                <button type="submit" class="btn btn-danger">Annuler</button>
+              </form>
+            {% endif %}
+
+            {% if calendar.end|date("U") < now %}
+              {% if reviewsByBooking[booking.id] is not defined %}
+                <a href="{{ path('app_reviews_new', {'bookingId': booking.id}) }}" class="btn btn-secondary mt-1">
+                  Laisser un avis
+                </a>
+              {% else %}
+                <span class="badge badge-success mt-1">Avis envoyé</span>
+              {% endif %}
+            {% else %}
+              <button class="btn btn-secondary mt-1" disabled>Disponible après la séance</button>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    {% endif %}
+  </tbody>
+</table>
+
+<h2>📝 Avis laissés</h2>
+
+{% if reviewsByBooking is defined and reviewsByBooking|length > 0 %}
+  <table aria-label="Liste des avis">
+    <thead>
+      <tr>
+        <th>Cours</th>
+        <th>Note</th>
+        <th>Commentaire</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for bookingId, review in reviewsByBooking %}
+        {% set calendar = review.booking.calendar %}
+        <tr>
+          <td>{{ calendar.title }}</td>
+          <td>
+            {% for i in 1..5 %}
+              <span class="badge {{ i <= review.rating ? 'badge-success' : 'badge-muted' }}">★</span>
+            {% endfor %}
+          </td>
+          <td>{{ review.comment ?: '<em>Aucun commentaire</em>'|raw }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="text-muted badge-muted" style="padding: 1.2rem; display: inline-block; border-radius: 8px;">
+    Aucun avis laissé pour le moment.
+  </p>
+{% endif %}

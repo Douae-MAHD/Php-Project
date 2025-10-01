@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détail de l'avis{% endblock %}
+
+{% block body %}
+    <div class="container mt-4">
+        <h1 class="mb-4">Avis #{{ review.id }}</h1>
+
+        <ul class="list-group mb-3">
+            <li class="list-group-item"><strong>Note :</strong> {{ review.rating }}</li>
+            <li class="list-group-item"><strong>Commentaire :</strong> {{ review.comment }}</li>
+            <li class="list-group-item"><strong>Date :</strong> {{ review.createdAt|date('Y-m-d H:i') }}</li>
+        </ul>
+
+        <a href="{{ path('app_reviews_edit', {'id': review.id}) }}" class="btn btn-warning">Modifier</a>
+
+        <form method="post"
+              action="{{ path('app_reviews_delete', {'id': review.id}) }}"
+              style="display:inline;"
+              onsubmit="return confirm('Supprimer cet avis ?');">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ review.id) }}">
+            <button type="submit" class="btn btn-danger">Supprimer</button>
+        </form>
+
+        <a href="{{ path('app_reviews_index') }}" class="btn btn-secondary mt-3">← Retour à la liste</a>
+    </div>
+{% endblock %}

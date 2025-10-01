@@ -1,0 +1,224 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sign Up{% endblock %}
+
+{% block stylesheets %}
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #141e30, #243b55);
+      color: #fff;
+    }
+
+    nav {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 1rem;
+      text-align: center;
+      font-weight: bold;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 400px;
+      margin: 60px auto;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    input::placeholder {
+      color: #ddd;
+    }
+
+    input[type="submit"] {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #00c6ff;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin: 15px 0;
+    }
+
+    /* Toggle switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 45px;
+      height: 25px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 25px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 4px;
+      bottom: 3.5px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .slider {
+      background-color: #00c6ff;
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle-label {
+      font-size: 14px;
+    }
+
+    /* Role selection */
+    .roles {
+      display: flex;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    .role-card {
+      flex: 1;
+      padding: 15px;
+      text-align: center;
+      border-radius: 10px;
+      border: 2px solid #00c6ff;
+      background: rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: white;
+    }
+
+    .role-card:hover {
+      background: rgba(0, 198, 255, 0.2);
+    }
+
+    .role-card input {
+      display: none;
+    }
+
+    .role-card input:checked + span {
+      font-weight: bold;
+      color: #00c6ff;
+    }
+
+    #formFooter {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    a.underlineHover {
+      color: #00c6ff;
+      text-decoration: none;
+    }
+
+    a.underlineHover:hover {
+      text-decoration: underline;
+    }
+  </style>
+{% endblock %}
+
+{% block body %}
+<nav>
+  Welcome to Our Platform
+</nav>
+
+<div class="glass-card">
+  <h2>Sign Up</h2>
+
+  {{ form_start(registrationForm, { attr: { novalidate: 'novalidate' } }) }}
+
+  {{ form_widget(registrationForm.displayName, { 'attr': { 'placeholder': 'Your Name' } }) }}
+  {{ form_errors(registrationForm.displayName) }}
+
+  {{ form_widget(registrationForm.email, { 'attr': { 'placeholder': 'Your Email' } }) }}
+  {{ form_errors(registrationForm.email) }}
+
+  {{ form_widget(registrationForm.plainPassword, { 'attr': { 'placeholder': 'Password' } }) }}
+  {{ form_errors(registrationForm.plainPassword) }}
+
+  <div class="form-group toggle-container">
+    <label class="switch">
+      {{ form_widget(registrationForm.agreeTerms) }}
+      <span class="slider round"></span>
+    </label>
+    <span class="toggle-label">I agree to the terms</span>
+    {{ form_errors(registrationForm.agreeTerms) }}
+  </div>
+
+  <div class="form-group role-selection">
+    <label>Register as:</label>
+    <div class="roles">
+      {% for choice in registrationForm.role %}
+        <label class="role-card">
+          {{ form_widget(choice) }}
+          <span>{{ choice.vars.label }}</span>
+        </label>
+      {% endfor %}
+    </div>
+    {{ form_errors(registrationForm.role) }}
+  </div>
+
+  <input type="submit" value="Register" />
+
+  {{ form_end(registrationForm) }}
+
+  <div id="formFooter">
+    Already have an account? <a class="underlineHover" href="{{ path('app_login') }}">Sign In</a>
+  </div>
+</div>
+{% endblock %}

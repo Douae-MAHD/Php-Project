@@ -1,0 +1,148 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Calendriers{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --light-bg: #f8f9fa;
+            --dark-text: #212529;
+            --success-color: #4cc9f0;
+        }
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .stats-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+            background: white;
+        }
+        .stats-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        .stats-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+        #calendar {
+            background-color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1><i class="far fa-calendar-alt me-2"></i>Gestion des Calendriers</h1>
+                    <p class="mb-0">Visualisez et gérez tous vos calendriers en un seul endroit</p>
+                </div>
+                <div>
+                    <span class="badge bg-light text-dark fs-6">
+                        <i class="fas fa-user me-1"></i>{{ app.user ? app.user.email : 'Admin' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Statistiques -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-value">{{ calendars|length }}</div>
+                    <div class="stats-label">Calendriers actifs</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-value">18</div>
+                    <div class="stats-label">Événements programmés</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-value">5</div>
+                    <div class="stats-label">Tuteurs associés</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-value">7</div>
+                    <div class="stats-label">Compétences couvertes</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendrier interactif -->
+        <div id="calendar" class="mb-4"></div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const calendarEl = document.getElementById('calendar');
+
+            // Préparation des événements côté Twig/PHP
+            const events = [
+                {% for c in calendars %}
+                    {
+                        id: {{ c.id|json_encode }},
+                        title: {{ c.title|json_encode }},
+                        start: {{ c.start ? c.start|date('c')|json_encode : 'null' }},
+                        end: {{ c.end ? c.end|date('c')|json_encode : 'null' }},
+                        {% if c.backgroundColor is defined and c.backgroundColor %}
+                        backgroundColor: {{ c.backgroundColor|json_encode }},
+                        {% endif %}
+                        {% if c.borderColor is defined and c.borderColor %}
+                        borderColor: {{ c.borderColor|json_encode }},
+                        {% endif %}
+                        {% if c.textColor is defined and c.textColor %}
+                        textColor: {{ c.textColor|json_encode }},
+                        {% endif %}
+                    }{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ];
+
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'fr',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                events: events
+            });
+
+            calendar.render();
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de l'événement - {{ event.title }}{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+        <div class="card shadow-lg">
+            <div class="card-header text-white" style="background-color: {{ event.backgroundColor }}; border-color: {{ event.borderColor }}">
+                <h2 class="mb-0">{{ event.title }}</h2>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4>Détails</h4>
+                        <p class="mb-1"><strong>Description:</strong> {{ event.description }}</p>
+                        <p class="mb-1"><strong>Date de début:</strong> {{ event.start|date('d/m/Y H:i') }}</p>
+                        <p class="mb-1"><strong>Date de fin:</strong> {{ event.end|date('d/m/Y H:i') }}</p>
+                        <p class="mb-1"><strong>Jour entier:</strong> {{ event.allDay ? 'Oui' : 'Non' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h4>Apparence</h4>
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="color-box mr-2" style="width: 20px; height: 20px; background-color: {{ event.backgroundColor }};"></div>
+                            <span>Couleur de fond: {{ event.backgroundColor }}</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="color-box mr-2" style="width: 20px; height: 20px; background-color: {{ event.borderColor }};"></div>
+                            <span>Couleur de bordure: {{ event.borderColor }}</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="color-box mr-2" style="width: 20px; height: 20px; background-color: {{ event.textColor }};"></div>
+                            <span>Couleur du texte: {{ event.textColor }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <a href="{{ path('app_calendar') }}" class="btn btn-primary">
+                    ← Retour au calendrier
+                </a>
+                <div>
+                    <a href="{{ path('calendar_edit', {'id': event.id}) }}" class="btn btn-warning">
+                        ✏️ Modifier
+                    </a>
+                    <form action="{{ path('calendar_delete', {'id': event.id}) }}" method="post" class="d-inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ event.id) }}">
+                        <button class="btn btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet événement?')">
+                            🗑️ Supprimer
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

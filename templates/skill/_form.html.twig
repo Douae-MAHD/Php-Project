@@ -1,0 +1,11 @@
+{{ form_start(form) }}
+
+<div class="mb-3">
+    {{ form_label(form.name, null, {'label_attr': {'class': 'form-label text-light'}}) }}
+    {{ form_widget(form.name, {'attr': {'class': 'form-control'}}) }}
+    {{ form_errors(form.name) }}
+</div>
+
+<button class="btn btn-submit mt-3">{{ button_label|default('Enregistrer') }}</button>
+
+{{ form_end(form) }}

@@ -1,0 +1,16 @@
+{{ form_start(form) }}
+
+{% for field in form %}
+    {% if field.vars.name in ['calendar_id', 'learner_id', 'satatus'] %}
+        {{ form_widget(field, {'attr': {'type': 'hidden'}}) }}
+    {% else %}
+        <div class="form-group">
+            {{ form_label(field) }}
+            {{ form_widget(field) }}
+            {{ form_errors(field) }}
+        </div>
+    {% endif %}
+{% endfor %}
+
+<button class="btn btn-primary">Valider</button>
+{{ form_end(form) }}

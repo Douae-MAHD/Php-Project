@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des avis{% endblock %}
+
+{% block body %}
+    <h1>Liste des avis</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Note</th>
+                <th>Commentaire</th>
+                <th>Date</th>
+                <th>Cours</th>
+                <th>Formateur</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for review in reviews %}
+            <tr>
+                <td>{{ review.id }}</td>
+                <td>{{ review.rating }}</td>
+                <td>
+                    {{ review.comment|length > 30 
+                        ? review.comment|slice(0, 30) ~ '...' 
+                        : review.comment 
+                    }}
+                </td>
+                <td>{{ review.createdAt|date('Y-m-d H:i') }}</td>
+                <td>{{ review.booking.calendar.title ?? 'N/A' }}</td>
+                <td>
+                    {{ review.booking.calendar.tutor.firstname ?? '—' }}
+                    {{ review.booking.calendar.tutor.lastname ?? '' }}
+                </td>
+                <td>
+                    <a href="{{ path('app_reviews_show', {'id': review.id}) }}">Voir</a>
+                    <a href="{{ path('app_reviews_edit', {'id': review.id}) }}">Modifier</a>
+                    <form method="post" action="{{ path('app_reviews_delete', {'id': review.id}) }}" style="display:inline;" onsubmit="return confirm('Supprimer cet avis ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ review.id) }}">
+                        <button type="submit" class="btn btn-link p-0 m-0 align-baseline text-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7">Aucun avis trouvé.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

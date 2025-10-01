@@ -1,0 +1,134 @@
+<style>
+  .review-container {
+    background-color: #1f1f2e;
+    color: #e0e0e0;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.5);
+    max-width: 700px;
+    margin: 2rem auto;
+  }
+
+  .review-container h2 {
+    border-left: 4px solid #4361ee;
+    padding-left: 12px;
+    font-size: 1.75rem;
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+  }
+
+  .review-container p {
+    margin: 0.5rem 0;
+    font-size: 1rem;
+  }
+
+  .review-container strong {
+    color: #b0b8ff;
+  }
+
+  .star-rating {
+    direction: rtl;
+    display: flex;
+    justify-content: start;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  .star-rating input[type="radio"] {
+    display: none;
+  }
+
+  .star-rating label {
+    font-size: 2rem;
+    color: #555;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .star-rating input[type="radio"]:checked ~ label {
+    color: gold;
+  }
+
+  .form-group {
+    display: flex;
+    align-items: start;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-group label {
+    width: 120px;
+    margin-top: 6px;
+    color: #b0b8ff;
+    font-weight: 500;
+  }
+
+  .form-group textarea {
+    flex-grow: 1;
+    background-color: #2b2b3c;
+    color: #e0e0e0;
+    border: 1px solid #444a70;
+    border-radius: 6px;
+    padding: 10px;
+    resize: vertical;
+    height: 120px;
+  }
+
+  .btn-primary {
+    background-color: #4361ee;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: background-color 0.3s ease;
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background-color: #3546c6;
+  }
+</style>
+
+<div class="review-container">
+  <h2>📝 Laisser un avis pour :</h2>
+    <p><strong>Cours :</strong> {{ calendar.title }}</p>
+    <p><strong>Tuteur :</strong> {{ tutorName }}</p>
+    <p><strong>Compétence :</strong> {{ skillName }}</p>
+    <p><strong>Date :</strong> du {{ calendar.start|date('d/m/Y H:i') }} au {{ calendar.end|date('d/m/Y H:i') }}</p>
+
+    {{ form_start(form) }}
+
+        {# On masque le champ booking (il est défini automatiquement dans le contrôleur) #}
+        {{ form_row(form.booking, {'attr': {'type': 'hidden'}}) }}
+
+        {# Champ personnalisé pour afficher 5 étoiles #}
+        <div class="form-group mb-3">
+            <label class="form-label">Note :</label>
+            <div id="star-rating" class="d-flex align-items-center gap-2">
+                {% for i in 1..5 %}
+                    <input type="radio" name="review[rating]" value="{{ i }}" id="star{{ i }}" class="btn-check" autocomplete="off">
+                    <label class="btn btn-outline-warning" for="star{{ i }}">&#9733;</label>
+                {% endfor %}
+            </div>
+        </div>
+
+        {# Champ commentaire / description #}
+        <div class="form-group mb-3">
+            <label for="review_comment" class="form-label">Description :</label>
+            {{ form_widget(form.comment, {'attr': {'class': 'form-control', 'rows': 4}}) }}
+        </div>
+
+        <button class="btn btn-primary">Soumettre</button>
+    {{ form_end(form) }}
+</div>
+<script>
+    const stars = document.querySelectorAll('#star-rating label');
+    stars.forEach((label, idx) => {
+        label.addEventListener('click', () => {
+            stars.forEach((l, i) => {
+                l.classList.toggle('btn-warning', i <= idx);
+                l.classList.toggle('btn-outline-warning', i > idx);
+            });
+        });
+    });
+</script>

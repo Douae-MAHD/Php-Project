@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détail de la réservation{% endblock %}
+
+{% block body %}
+    <h1>Détail de la réservation</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>ID</th>
+                <td>{{ booking.id }}</td>
+            </tr>
+            <tr>
+                <th>Statut</th>
+                <td>{{ booking.satatus }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a class="btn btn-secondary" href="{{ path('app_bookings_index') }}">Retour à la liste</a>
+    <a class="btn btn-warning" href="{{ path('app_bookings_edit', {'id': booking.id}) }}">Modifier</a>
+
+    {{ include('bookings/_delete_form.html.twig') }}
+{% endblock %}
